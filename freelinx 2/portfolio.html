@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Builder - Freelinx</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0D4F4F;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --neutral: #F7F7F7;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--neutral);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        
+        .project-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .skill-badge {
+            background: linear-gradient(135deg, var(--accent) 0%, rgba(78, 205, 196, 0.8) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .skill-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent);
+            background-color: rgba(78, 205, 196, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background-color: rgba(78, 205, 196, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(13, 79, 79, 0.3);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        
+        .progress-ring {
+            transition: stroke-dasharray 0.3s ease;
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 w-full z-50 py-4">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-teal-600 to-teal-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">F</span>
+                </div>
+                <span class="font-display font-bold text-xl text-gray-800">Freelinx</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-teal-600 transition-colors">Home</a>
+                <a href="marketplace.html" class="text-gray-700 hover:text-teal-600 transition-colors">Marketplace</a>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-400 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">JD</span>
+                    </div>
+                    <span class="text-gray-700 font-medium">John Doe</span>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden p-2" id="mobile-menu-btn">
+                <div class="w-6 h-6 flex flex-col justify-center space-y-1">
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20 min-h-screen flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-80 fixed left-0 top-20 bottom-0 overflow-y-auto">
+            <div class="p-6">
+                <!-- Profile Section -->
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-gradient-to-br from-teal-600 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white font-bold text-2xl">JD</span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-gray-800">John Doe</h3>
+                    <p class="text-gray-600 text-sm">Web Developer & Designer</p>
+                    <div class="flex items-center justify-center mt-2">
+                        <div class="flex text-yellow-400">
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                        </div>
+                        <span class="ml-2 text-sm text-gray-600">4.9 (23 reviews)</span>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Your Stats</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Projects Completed</span>
+                            <span class="font-semibold text-teal-600">12</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Total Earnings</span>
+                            <span class="font-semibold text-teal-600">$8,450</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Response Time</span>
+                            <span class="font-semibold text-teal-600">2 hours</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Member Since</span>
+                            <span class="font-semibold text-teal-600">Jan 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Your Skills</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">JavaScript</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">React</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Node.js</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">UI/UX Design</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Figma</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Python</span>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Achievements</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="achievement-badge w-8 h-8 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">🏆</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Top Rated</div>
+                                <div class="text-xs text-gray-600">Maintained 5-star rating</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">⚡</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Quick Responder</div>
+                                <div class="text-xs text-gray-600">Responds within 2 hours</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">💎</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Quality Work</div>
+                                <div class="text-xs text-gray-600">100% job success rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-4">Quick Actions</h4>
+                    <div class="space-y-2">
+                        <button onclick="openAddProjectModal()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-teal-600">+</span> Add New Project
+                        </button>
+                        <button onclick="showComingSoon()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-teal-600">📊</span> View Analytics
+                        </button>
+                        <button onclick="showComingSoon()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-teal-600">⚙️</span> Settings
+                        </button>
+                        <a href="marketplace.html" class="block w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-teal-600">🔍</span> Browse Jobs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content flex-1 ml-80">
+            <div class="p-8">
+                <!-- Header -->
+                <div class="mb-8">
+                    <h1 class="font-display text-3xl font-bold text-gray-800 mb-2">My Portfolio</h1>
+                    <p class="text-gray-600">Manage your projects and showcase your best work</p>
+                </div>
+
+                <!-- Portfolio Stats -->
+                <div class="grid grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Projects</p>
+                                <p class="text-2xl font-bold text-gray-800">8</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">📁</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Published</p>
+                                <p class="text-2xl font-bold text-gray-800">6</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Views</p>
+                                <p class="text-2xl font-bold text-gray-800">1,247</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">👁️</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Inquiries</p>
+                                <p class="text-2xl font-bold text-gray-800">23</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">💬</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 mb-8">
+                    <button onclick="openAddProjectModal()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2">
+                        <span>➕</span>
+                        <span>Add Project</span>
+                    </button>
+                    <button onclick="showComingSoon()" class="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                        Preview Portfolio
+                    </button>
+                    <button onclick="showComingSoon()" class="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                        Share Portfolio
+                    </button>
+                </div>
+
+                <!-- Projects Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+                    <!-- Project Card 1 -->
+                    <div class="project-card rounded-xl p-6 shadow-sm">
+                        <div class="mb-4">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.rage.com.my/5351e826ec785a081f7b9f7b0a2f918a009bf91d.jpg" alt="E-commerce Website" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <div class="mb-4">
+                            <h3 class="font-bold text-xl text-gray-800 mb-2">Modern E-commerce Platform</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed">
+                                Developed a full-stack e-commerce solution with React, Node.js, and MongoDB. Features include user authentication, payment processing, and admin dashboard.
+                            </p>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">React</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Node.js</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">MongoDB</span>
+                                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">Stripe</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex space-x-2">
+                                <button onclick="editProject(1)" class="text-teal-600 hover:text-teal-700 transition-colors">
+                                    <span class="text-sm">✏️ Edit</span>
+                                </button>
+                                <button onclick="deleteProject(1)" class="text-red-600 hover:text-red-700 transition-colors">
+                                    <span class="text-sm">🗑️ Delete</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-1 text-gray-500">
+                                <span class="text-sm">👁️</span>
+                                <span class="text-sm">156</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Card 2 -->
+                    <div class="project-card rounded-xl p-6 shadow-sm">
+                        <div class="mb-4">
+                            <img src="https://kimi-web-img.moonshot.cn/img/exp-picture.cdn.bcebos.com/37ec27a7b5310c4a1cdf5c2045d64b21b5ab083e.jpg" alt="Mobile App Design" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <div class="mb-4">
+                            <h3 class="font-bold text-xl text-gray-800 mb-2">Fitness Tracking App UI/UX</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed">
+                                Designed a comprehensive fitness tracking mobile application with clean, modern interface. Includes workout planning, progress tracking, and social features.
+                            </p>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-pink-100 text-pink-800 px-2 py-1 rounded-full text-xs">Figma</span>
+                                <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full text-xs">UI/UX</span>
+                                <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs">Mobile Design</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex space-x-2">
+                                <button onclick="editProject(2)" class="text-teal-600 hover:text-teal-700 transition-colors">
+                                    <span class="text-sm">✏️ Edit</span>
+                                </button>
+                                <button onclick="deleteProject(2)" class="text-red-600 hover:text-red-700 transition-colors">
+                                    <span class="text-sm">🗑️ Delete</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-1 text-gray-500">
+                                <span class="text-sm">👁️</span>
+                                <span class="text-sm">203</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Card 3 -->
+                    <div class="project-card rounded-xl p-6 shadow-sm">
+                        <div class="mb-4">
+                            <img src="https://kimi-web-img.moonshot.cn/img/work.life/6740353839ff468614a896bfd9ecf5ac752edff0.jpg" alt="Data Visualization" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <div class="mb-4">
+                            <h3 class="font-bold text-xl text-gray-800 mb-2">Business Analytics Dashboard</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed">
+                                Created an interactive dashboard for business analytics with real-time data visualization. Features include KPI tracking, trend analysis, and automated reporting.
+                            </p>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Python</span>
+                                <span class="bg-teal-100 text-teal-800 px-2 py-1 rounded-full text-xs">D3.js</span>
+                                <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs">Tableau</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex space-x-2">
+                                <button onclick="editProject(3)" class="text-teal-600 hover:text-teal-700 transition-colors">
+                                    <span class="text-sm">✏️ Edit</span>
+                                </button>
+                                <button onclick="deleteProject(3)" class="text-red-600 hover:text-red-700 transition-colors">
+                                    <span class="text-sm">🗑️ Delete</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-1 text-gray-500">
+                                <span class="text-sm">👁️</span>
+                                <span class="text-sm">89</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add New Project Card -->
+                    <div class="project-card rounded-xl p-6 shadow-sm border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-teal-400 transition-colors" onclick="openAddProjectModal()">
+                        <div class="text-center">
+                            <div class="text-4xl text-gray-400 mb-4">➕</div>
+                            <h3 class="font-semibold text-gray-600 mb-2">Add New Project</h3>
+                            <p class="text-gray-500 text-sm">Showcase your latest work</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div id="add-project-modal" class="modal fixed inset-0 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content rounded-2xl shadow-2xl max-w-2xl w-full max-h-screen overflow-y-auto">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-display text-2xl font-bold text-gray-800">Add New Project</h2>
+                        <button onclick="closeAddProjectModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                    </div>
+                    
+                    <form id="add-project-form" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Project Title</label>
+                            <input type="text" id="project-title" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="Enter project title" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Project Description</label>
+                            <textarea id="project-description" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="Describe your project" required></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Project Image</label>
+                            <div class="upload-area rounded-lg p-8 text-center cursor-pointer" id="upload-area">
+                                <div class="text-4xl text-gray-400 mb-4">📁</div>
+                                <p class="text-gray-600 mb-2">Drag and drop your image here, or click to browse</p>
+                                <p class="text-gray-500 text-sm">PNG, JPG up to 10MB</p>
+                                <input type="file" id="project-image" class="hidden" accept="image/*">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Project URL (Optional)</label>
+                            <input type="url" id="project-url" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="https://example.com">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Technologies Used</label>
+                            <div class="grid grid-cols-3 gap-2 mt-2">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="javascript">
+                                    <span class="text-sm">JavaScript</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="react">
+                                    <span class="text-sm">React</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="nodejs">
+                                    <span class="text-sm">Node.js</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="python">
+                                    <span class="text-sm">Python</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="figma">
+                                    <span class="text-sm">Figma</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="mongodb">
+                                    <span class="text-sm">MongoDB</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button type="button" onclick="closeAddProjectModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                                Add Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // File upload functionality
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('project-image');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        function handleFileUpload(file) {
+            if (file.type.startsWith('image/')) {
+                uploadArea.innerHTML = `
+                    <div class="text-4xl text-teal-500 mb-4">✅</div>
+                    <p class="text-teal-600 font-semibold">${file.name}</p>
+                    <p class="text-gray-500 text-sm">Image uploaded successfully!</p>
+                `;
+            } else {
+                showNotification('Please upload a valid image file', 'error');
+            }
+        }
+
+        // Modal functionality
+        function openAddProjectModal() {
+            document.getElementById('add-project-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddProjectModal() {
+            document.getElementById('add-project-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            // Reset form
+            document.getElementById('add-project-form').reset();
+            uploadArea.innerHTML = `
+                <div class="text-4xl text-gray-400 mb-4">📁</div>
+                <p class="text-gray-600 mb-2">Drag and drop your image here, or click to browse</p>
+                <p class="text-gray-500 text-sm">PNG, JPG up to 10MB</p>
+            `;
+        }
+
+        // Add project form submission
+        document.getElementById('add-project-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('project-title').value;
+            const description = document.getElementById('project-description').value;
+            const technologies = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            
+            if (!title || !description) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // Simulate adding project
+            showNotification('Adding project...', 'info');
+            setTimeout(() => {
+                showNotification('Project added successfully!', 'success');
+                closeAddProjectModal();
+                
+                // Here you would normally add the project to the grid
+                // For demo purposes, we'll just show a success message
+                setTimeout(() => {
+                    location.reload(); // Refresh to show new project
+                }, 1000);
+            }, 1000);
+        });
+
+        // Project actions
+        function editProject(id) {
+            showNotification('Opening project editor...', 'info');
+            setTimeout(() => {
+                showNotification('Editor coming soon!', 'info');
+            }, 1000);
+        }
+
+        function deleteProject(id) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                showNotification('Deleting project...', 'info');
+                setTimeout(() => {
+                    showNotification('Project deleted successfully!', 'success');
+                    // Here you would normally remove the project from the grid
+                }, 1000);
+            }
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-semibold transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Coming soon functionality
+        function showComingSoon() {
+            showNotification('This feature is coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>

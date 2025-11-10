@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Marketplace - Freelinx</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0D4F4F;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --neutral: #F7F7F7;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--neutral);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .job-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .skill-tag {
+            background: linear-gradient(135deg, var(--accent) 0%, rgba(78, 205, 196, 0.8) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .skill-tag:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(13, 79, 79, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(255, 107, 107, 0.8) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-input {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+        
+        .filter-checkbox {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-checkbox:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+        
+        .budget-slider {
+            background: linear-gradient(to right, var(--primary) 0%, var(--accent) 100%);
+        }
+        
+        .application-status {
+            transition: all 0.3s ease;
+        }
+        
+        .application-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .application-status.reviewed {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        
+        .application-status.accepted {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        
+        .application-status.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 w-full z-50 py-4">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-teal-600 to-teal-400 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">F</span>
+                </div>
+                <span class="font-display font-bold text-xl text-gray-800">Freelinx</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-teal-600 transition-colors">Home</a>
+                <a href="portfolio.html" class="text-gray-700 hover:text-teal-600 transition-colors">Portfolio</a>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-400 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">JD</span>
+                    </div>
+                    <span class="text-gray-700 font-medium">John Doe</span>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden p-2" id="mobile-menu-btn">
+                <div class="w-6 h-6 flex flex-col justify-center space-y-1">
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20 min-h-screen">
+        <div class="container mx-auto px-6 py-8">
+            <!-- Header -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+                <div>
+                    <h1 class="font-display text-4xl font-bold text-gray-800 mb-2">Job Marketplace</h1>
+                    <p class="text-gray-600">Find your next opportunity or hire talented freelancers</p>
+                </div>
+                <div class="flex space-x-4 mt-4 lg:mt-0">
+                    <button onclick="openPostJobModal()" class="btn-secondary text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2">
+                        <span>➕</span>
+                        <span>Post a Job</span>
+                    </button>
+                    <button onclick="showComingSoon()" class="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                        My Applications
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-8">
+                <div class="flex flex-col lg:flex-row gap-4">
+                    <div class="flex-1">
+                        <input type="text" id="search-input" class="search-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none" placeholder="Search for jobs, skills, or keywords...">
+                    </div>
+                    <div class="flex space-x-2">
+                        <select class="px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500">
+                            <option>All Categories</option>
+                            <option>Web Development</option>
+                            <option>Graphic Design</option>
+                            <option>Content Writing</option>
+                            <option>Digital Marketing</option>
+                            <option>Mobile Development</option>
+                        </select>
+                        <button onclick="toggleFilters()" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition-colors">
+                            Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Filters -->
+                <div id="advanced-filters" class="hidden mt-6 pt-6 border-t border-gray-200">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Job Type</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Full-time</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Part-time</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Contract</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">One-time Project</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Experience Level</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Entry Level</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Intermediate</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">Expert</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Budget Range</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">$0 - $500</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">$500 - $1,500</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">$1,500 - $5,000</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="ml-2 text-sm">$5,000+</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <button onclick="clearFilters()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">
+                            Clear All
+                        </button>
+                        <button onclick="applyFilters()" class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                            Apply Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Listings -->
+            <div class="grid lg:grid-cols-4 gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="filter-sidebar rounded-2xl p-6 shadow-sm sticky top-24">
+                        <h3 class="font-display text-xl font-bold text-gray-800 mb-6">Refine Search</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-3">Skills</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">JavaScript</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">React</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">Python</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">UI/UX Design</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">Graphic Design</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">Content Writing</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-3">Client Rating</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm flex items-center">
+                                            <span class="text-yellow-400">⭐⭐⭐⭐⭐</span>
+                                            <span class="ml-1">5.0</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm flex items-center">
+                                            <span class="text-yellow-400">⭐⭐⭐⭐</span>
+                                            <span class="ml-1">4.0+</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm flex items-center">
+                                            <span class="text-yellow-400">⭐⭐⭐</span>
+                                            <span class="ml-1">3.0+</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-3">Project Duration</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">Less than 1 week</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">1-4 weeks</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">1-3 months</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                                        <span class="ml-2 text-sm">3+ months</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Listings -->
+                <div class="lg:col-span-3 space-y-6">
+                    <!-- Job Card 1 -->
+                    <div class="job-card rounded-xl p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-xl text-gray-800 mb-2">React Developer for Startup Website</h3>
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                    <span>📍 San Francisco, CA</span>
+                                    <span>⏰ 2 weeks</span>
+                                    <span>👥 5 proposals</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    Looking for an experienced React developer to build a modern, responsive website for our tech startup. The site should showcase our products, team, and include a contact form with email integration.
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">React</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">JavaScript</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">CSS3</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Responsive Design</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-6">
+                                <div class="text-2xl font-bold text-teal-600 mb-1">$2,500</div>
+                                <div class="text-sm text-gray-600">Fixed Price</div>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex text-yellow-400 text-sm">
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                    </div>
+                                    <span class="ml-1 text-sm text-gray-600">4.9</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">TC</span>
+                                    </div>
+                                    <span class="font-semibold text-gray-800">TechCorp Solutions</span>
+                                </div>
+                                <span class="text-sm text-gray-600">•</span>
+                                <span class="text-sm text-gray-600">$50k+ spent</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="saveJob(1)" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                    Save
+                                </button>
+                                <button onclick="applyForJob(1)" class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Card 2 -->
+                    <div class="job-card rounded-xl p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-xl text-gray-800 mb-2">Logo Design for Eco-Friendly Brand</h3>
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                    <span>📍 Remote</span>
+                                    <span>⏰ 1 week</span>
+                                    <span>👥 12 proposals</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    Need a creative logo designer to create a modern, minimalist logo for our eco-friendly product line. The design should convey sustainability, nature, and innovation. Include brand guidelines and multiple format variations.
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Graphic Design</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Logo Design</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Branding</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Adobe Illustrator</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-6">
+                                <div class="text-2xl font-bold text-teal-600 mb-1">$800</div>
+                                <div class="text-sm text-gray-600">Fixed Price</div>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex text-yellow-400 text-sm">
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                    </div>
+                                    <span class="ml-1 text-sm text-gray-600">4.8</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">EG</span>
+                                    </div>
+                                    <span class="font-semibold text-gray-800">EcoGreen Products</span>
+                                </div>
+                                <span class="text-sm text-gray-600">•</span>
+                                <span class="text-sm text-gray-600">$15k+ spent</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="saveJob(2)" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                    Save
+                                </button>
+                                <button onclick="applyForJob(2)" class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Card 3 -->
+                    <div class="job-card rounded-xl p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-xl text-gray-800 mb-2">Content Writer for Tech Blog</h3>
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                    <span>📍 Remote</span>
+                                    <span>⏰ Ongoing</span>
+                                    <span>👥 8 proposals</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    Seeking a talented content writer to create engaging blog posts about technology trends, software development, and digital innovation. Articles should be 1,500+ words, SEO-optimized, and include relevant images.
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Content Writing</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">SEO</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Blog Writing</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Tech Writing</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-6">
+                                <div class="text-2xl font-bold text-teal-600 mb-1">$150</div>
+                                <div class="text-sm text-gray-600">Per Article</div>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex text-yellow-400 text-sm">
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                    </div>
+                                    <span class="ml-1 text-sm text-gray-600">4.9</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">DI</span>
+                                    </div>
+                                    <span class="font-semibold text-gray-800">Digital Innovations</span>
+                                </div>
+                                <span class="text-sm text-gray-600">•</span>
+                                <span class="text-sm text-gray-600">$25k+ spent</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="saveJob(3)" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                    Save
+                                </button>
+                                <button onclick="applyForJob(3)" class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Card 4 -->
+                    <div class="job-card rounded-xl p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-xl text-gray-800 mb-2">Mobile App Development - Fitness Tracker</h3>
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                    <span>📍 Remote</span>
+                                    <span>⏰ 3 months</span>
+                                    <span>👥 3 proposals</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    Develop a comprehensive fitness tracking mobile app for iOS and Android. Features include workout planning, progress tracking, social sharing, and integration with wearable devices. Must have experience with React Native or Flutter.
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">React Native</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Flutter</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">Firebase</span>
+                                    <span class="skill-tag text-white px-3 py-1 rounded-full text-sm">API Integration</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-6">
+                                <div class="text-2xl font-bold text-teal-600 mb-1">$8,000</div>
+                                <div class="text-sm text-gray-600">Fixed Price</div>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex text-yellow-400 text-sm">
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                    </div>
+                                    <span class="ml-1 text-sm text-gray-600">5.0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">FW</span>
+                                    </div>
+                                    <span class="font-semibold text-gray-800">FitWork Apps</span>
+                                </div>
+                                <span class="text-sm text-gray-600">•</span>
+                                <span class="text-sm text-gray-600">$75k+ spent</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="saveJob(4)" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                    Save
+                                </button>
+                                <button onclick="applyForJob(4)" class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Load More -->
+                    <div class="text-center py-8">
+                        <button onclick="loadMoreJobs()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold">
+                            Load More Jobs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Job Modal -->
+    <div id="post-job-modal" class="modal fixed inset-0 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content rounded-2xl shadow-2xl max-w-4xl w-full max-h-screen overflow-y-auto">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-display text-2xl font-bold text-gray-800">Post a New Job</h2>
+                        <button onclick="closePostJobModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                    </div>
+                    
+                    <form id="post-job-form" class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Job Title</label>
+                                <input type="text" id="job-title" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="e.g., React Developer Needed" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+                                <select id="job-category" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Category</option>
+                                    <option value="web-development">Web Development</option>
+                                    <option value="graphic-design">Graphic Design</option>
+                                    <option value="content-writing">Content Writing</option>
+                                    <option value="digital-marketing">Digital Marketing</option>
+                                    <option value="mobile-development">Mobile Development</option>
+                                    <option value="data-analysis">Data Analysis</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Job Description</label>
+                            <textarea id="job-description" rows="6" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="Describe your project requirements, deliverables, and expectations..." required></textarea>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Job Type</label>
+                                <select id="job-type" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Type</option>
+                                    <option value="one-time">One-time Project</option>
+                                    <option value="ongoing">Ongoing Work</option>
+                                    <option value="contract">Contract</option>
+                                    <option value="full-time">Full-time</option>
+                                    <option value="part-time">Part-time</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Experience Level</label>
+                                <select id="experience-level" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Level</option>
+                                    <option value="entry">Entry Level</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="expert">Expert</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Budget Type</label>
+                                <select id="budget-type" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Type</option>
+                                    <option value="fixed">Fixed Price</option>
+                                    <option value="hourly">Hourly Rate</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Budget Amount ($)</label>
+                                <input type="number" id="budget-amount" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" placeholder="e.g., 1500" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Required Skills</label>
+                            <div class="grid grid-cols-3 gap-2 mt-2">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="javascript">
+                                    <span class="text-sm">JavaScript</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="react">
+                                    <span class="text-sm">React</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="nodejs">
+                                    <span class="text-sm">Node.js</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="python">
+                                    <span class="text-sm">Python</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="figma">
+                                    <span class="text-sm">Figma</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500" value="mongodb">
+                                    <span class="text-sm">MongoDB</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Project Duration</label>
+                                <select id="project-duration" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Duration</option>
+                                    <option value="less-than-1-week">Less than 1 week</option>
+                                    <option value="1-4-weeks">1-4 weeks</option>
+                                    <option value="1-3-months">1-3 months</option>
+                                    <option value="3-plus-months">3+ months</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Location Preference</label>
+                                <select id="location-preference" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-teal-500" required>
+                                    <option value="">Select Preference</option>
+                                    <option value="remote">Remote Only</option>
+                                    <option value="onsite">On-site Required</option>
+                                    <option value="hybrid">Hybrid (Remote + On-site)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button type="button" onclick="closePostJobModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                                Post Job
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Filter functionality
+        function toggleFilters() {
+            const filters = document.getElementById('advanced-filters');
+            filters.classList.toggle('hidden');
+        }
+
+        function clearFilters() {
+            document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        function applyFilters() {
+            showNotification('Filters applied successfully!', 'success');
+            toggleFilters();
+        }
+
+        // Modal functionality
+        function openPostJobModal() {
+            document.getElementById('post-job-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePostJobModal() {
+            document.getElementById('post-job-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('post-job-form').reset();
+        }
+
+        // Job actions
+        function saveJob(id) {
+            showNotification('Job saved successfully!', 'success');
+        }
+
+        function applyForJob(id) {
+            showNotification('Preparing your application...', 'info');
+            setTimeout(() => {
+                showNotification('Application submitted successfully!', 'success');
+            }, 1500);
+        }
+
+        function loadMoreJobs() {
+            showNotification('Loading more jobs...', 'info');
+            setTimeout(() => {
+                showNotification('More jobs loaded!', 'success');
+            }, 1000);
+        }
+
+        // Post job form submission
+        document.getElementById('post-job-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('job-title').value;
+            const description = document.getElementById('job-description').value;
+            const category = document.getElementById('job-category').value;
+            
+            if (!title || !description || !category) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            showNotification('Posting your job...', 'info');
+            setTimeout(() => {
+                showNotification('Job posted successfully!', 'success');
+                closePostJobModal();
+            }, 1500);
+        });
+
+        // Search functionality
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const jobCards = document.querySelectorAll('.job-card');
+            
+            jobCards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(query) || description.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-semibold transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Coming soon functionality
+        function showComingSoon() {
+            showNotification('This feature is coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>

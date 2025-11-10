@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - SkillSpace</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-purple: #6B46C1;
+            --secondary-purple: #8B5CF6;
+            --accent-yellow: #FCD34D;
+            --light-yellow: #FEF3C7;
+            --dark-purple: #4C1D95;
+            --neutral-gray: #F3F4F6;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--neutral-gray);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .auth-container {
+            background: linear-gradient(135deg, rgba(107, 70, 193, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+        }
+        
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .form-input:focus {
+            border-color: var(--secondary-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+        
+        .form-input.success {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .role-selector {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .role-selector:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .role-selector.selected {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            color: white;
+            border-color: var(--primary-purple);
+        }
+        
+        .skill-tag {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--secondary-purple);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .skill-tag:hover {
+            background: var(--secondary-purple);
+            color: white;
+        }
+        
+        .skill-tag.selected {
+            background: var(--secondary-purple);
+            color: white;
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .password-strength.weak {
+            background: #ef4444;
+            width: 33%;
+        }
+        
+        .password-strength.medium {
+            background: #f59e0b;
+            width: 66%;
+        }
+        
+        .password-strength.strong {
+            background: #10b981;
+            width: 100%;
+        }
+        
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        
+        .success-message {
+            color: #10b981;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0.5rem;
+            background: #e5e7eb;
+            color: #6b7280;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            color: white;
+        }
+        
+        .step.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+        }
+        
+        .purple-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Floating Background Shapes -->
+    <div class="floating-shapes">
+        <div class="shape w-16 h-16 bg-purple-500 rounded-full" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="shape w-12 h-12 bg-yellow-500 rounded-lg" style="left: 20%; animation-delay: 5s;"></div>
+        <div class="shape w-20 h-20 bg-purple-400 rounded-full" style="left: 70%; animation-delay: 10s;"></div>
+        <div class="shape w-8 h-8 bg-yellow-400 rounded-full" style="left: 80%; animation-delay: 15s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 py-4 bg-white/90 backdrop-blur-sm border-b border-gray-200">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-500 rounded-lg flex items-center justify-center purple-glow">
+                    <span class="text-white font-bold text-lg">S</span>
+                </div>
+                <span class="font-display font-bold text-xl text-gray-800">SkillSpace</span>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="text-gray-700 hover:text-purple-600 transition-colors">Back to Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Authentication Container -->
+    <div class="min-h-screen flex items-center justify-center auth-container pt-20">
+        <div class="container mx-auto px-6">
+            <div class="max-w-2xl mx-auto">
+                <!-- Authentication Card -->
+                <div class="auth-card rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-8">
+                        <h2 class="font-display text-3xl font-bold text-gray-800 mb-2">Join SkillSpace</h2>
+                        <p class="text-gray-600">Create your account and start your freelance journey</p>
+                    </div>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" id="step-1-indicator">1</div>
+                        <div class="step" id="step-2-indicator">2</div>
+                        <div class="step" id="step-3-indicator">3</div>
+                    </div>
+                    
+                    <!-- Registration Form -->
+                    <form id="signup-form" class="space-y-6">
+                        <!-- Step 1: Basic Information -->
+                        <div class="step-content active" id="step-1">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
+                                    <input 
+                                        type="text" 
+                                        id="first-name" 
+                                        class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none" 
+                                        placeholder="Enter your first name" 
+                                        required
+                                    >
+                                    <div id="first-name-error" class="error-message hidden"></div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
+                                    <input 
+                                        type="text" 
+                                        id="last-name" 
+                                        class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none" 
+                                        placeholder="Enter your last name" 
+                                        required
+                                    >
+                                    <div id="last-name-error" class="error-message hidden"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                                <input 
+                                    type="email" 
+                                    id="signup-email" 
+                                    class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none" 
+                                    placeholder="Enter your email" 
+                                    required
+                                    autocomplete="email"
+                                >
+                                <div id="signup-email-error" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                                    <div class="relative">
+                                        <input 
+                                            type="password" 
+                                            id="signup-password" 
+                                            class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none pr-12" 
+                                            placeholder="Create a password" 
+                                            required
+                                            autocomplete="new-password"
+                                        >
+                                        <button 
+                                            type="button" 
+                                            id="toggle-signup-password" 
+                                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600 transition-colors"
+                                        >
+                                            <span id="signup-eye-icon">👁️</span>
+                                        </button>
+                                    </div>
+                                    <div id="signup-password-error" class="error-message hidden"></div>
+                                    <div id="password-strength" class="password-strength hidden mt-2"></div>
+                                    <div id="password-strength-text" class="text-xs text-gray-500 mt-1"></div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+                                    <div class="relative">
+                                        <input 
+                                            type="password" 
+                                            id="confirm-password" 
+                                            class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none pr-12" 
+                                            placeholder="Confirm your password" 
+                                            required
+                                            autocomplete="new-password"
+                                        >
+                                        <button 
+                                            type="button" 
+                                            id="toggle-confirm-password" 
+                                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600 transition-colors"
+                                        >
+                                            <span id="confirm-eye-icon">👁️</span>
+                                        </button>
+                                    </div>
+                                    <div id="confirm-password-error" class="error-message hidden"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-end">
+                                <button 
+                                    type="button" 
+                                    onclick="nextStep()" 
+                                    class="btn-primary text-white px-8 py-3 rounded-lg font-semibold"
+                                >
+                                    Next Step →
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Role Selection -->
+                        <div class="step-content" id="step-2">
+                            <div class="text-center mb-6">
+                                <h3 class="font-display text-2xl font-bold text-gray-800 mb-2">Choose Your Role</h3>
+                                <p class="text-gray-600">Select how you want to use SkillSpace</p>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div class="role-selector rounded-lg p-6 text-center" data-role="freelancer" onclick="selectRole('freelancer')">
+                                    <div class="text-4xl mb-4">💼</div>
+                                    <div class="font-semibold text-lg mb-2">Freelancer</div>
+                                    <div class="text-sm text-gray-600">Looking for work and building my career</div>
+                                </div>
+                                <div class="role-selector rounded-lg p-6 text-center" data-role="client" onclick="selectRole('client')">
+                                    <div class="text-4xl mb-4">🏢</div>
+                                    <div class="font-semibold text-lg mb-2">Client</div>
+                                    <div class="text-sm text-gray-600">Hiring talent for my projects</div>
+                                </div>
+                            </div>
+                            
+                            <div id="role-error" class="error-message hidden text-center"></div>
+                            
+                            <div class="flex justify-between">
+                                <button 
+                                    type="button" 
+                                    onclick="prevStep()" 
+                                    class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                                >
+                                    ← Back
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="nextStep()" 
+                                    class="btn-primary text-white px-8 py-3 rounded-lg font-semibold"
+                                    id="role-next-btn"
+                                    disabled
+                                >
+                                    Next Step →
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Skills & Completion -->
+                        <div class="step-content" id="step-3">
+                            <div id="freelancer-fields">
+                                <div class="mb-6">
+                                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-2">Select Your Skills</h3>
+                                    <p class="text-gray-600 mb-4">Choose your top skills (you can select multiple)</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="javascript" onchange="toggleSkill(this)">
+                                            <span>JavaScript</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="react" onchange="toggleSkill(this)">
+                                            <span>React</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="nodejs" onchange="toggleSkill(this)">
+                                            <span>Node.js</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="python" onchange="toggleSkill(this)">
+                                            <span>Python</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="figma" onchange="toggleSkill(this)">
+                                            <span>Figma</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="mongodb" onchange="toggleSkill(this)">
+                                            <span>MongoDB</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="graphic-design" onchange="toggleSkill(this)">
+                                            <span>Graphic Design</span>
+                                        </label>
+                                        <label class="skill-tag rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                            <input type="checkbox" class="hidden" value="content-writing" onchange="toggleSkill(this)">
+                                            <span>Content Writing</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="client-fields" class="hidden">
+                                <div class="mb-6">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Company Name</label>
+                                    <input 
+                                        type="text" 
+                                        id="company-name" 
+                                        class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none" 
+                                        placeholder="Your company name"
+                                    >
+                                    <div id="company-name-error" class="error-message hidden"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <div class="flex items-center">
+                                    <input 
+                                        type="checkbox" 
+                                        id="terms" 
+                                        class="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                        onchange="toggleTerms()"
+                                    >
+                                    <label for="terms" class="ml-2 text-sm text-gray-600">
+                                        I agree to the 
+                                        <a href="#" class="text-purple-600 hover:text-purple-700 transition-colors">Terms of Service</a> 
+                                        and 
+                                        <a href="#" class="text-purple-600 hover:text-purple-700 transition-colors">Privacy Policy</a>
+                                    </label>
+                                </div>
+                                <div id="terms-error" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button 
+                                    type="button" 
+                                    onclick="prevStep()" 
+                                    class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                                >
+                                    ← Back
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    class="btn-primary text-white px-8 py-3 rounded-lg font-semibold"
+                                    id="create-account-btn"
+                                    disabled
+                                >
+                                    Create Account
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+            <p class="text-gray-700 font-semibold">Creating your account...</p>
+        </div>
+    </div>
+
+    <script>
+        // Registration state
+        let currentStep = 1;
+        let selectedRole = null;
+        let selectedSkills = [];
+        let isLoading = false;
+        let termsAccepted = false;
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSignupPage();
+            setupFormValidation();
+            setupPasswordToggle();
+        });
+
+        function initializeSignupPage() {
+            // Check if user is already logged in
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // Setup form event listeners
+            const form = document.getElementById('signup-form');
+            form.addEventListener('submit', handleSignup);
+
+            // Setup real-time validation
+            setupRealTimeValidation();
+        }
+
+        function setupRealTimeValidation() {
+            const inputs = [
+                'first-name', 'last-name', 'signup-email', 
+                'signup-password', 'confirm-password', 'company-name'
+            ];
+            
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.addEventListener('blur', () => validateField(id));
+                    input.addEventListener('input', () => clearError(input));
+                }
+            });
+        }
+
+        function setupFormValidation() {
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+        }
+
+        function setupPasswordToggle() {
+            // Signup password toggle
+            const signupToggle = document.getElementById('toggle-signup-password');
+            const signupPassword = document.getElementById('signup-password');
+            const signupEyeIcon = document.getElementById('signup-eye-icon');
+
+            signupToggle.addEventListener('click', function() {
+                if (signupPassword.type === 'password') {
+                    signupPassword.type = 'text';
+                    signupEyeIcon.textContent = '🙈';
+                } else {
+                    signupPassword.type = 'password';
+                    signupEyeIcon.textContent = '👁️';
+                }
+            });
+
+            // Confirm password toggle
+            const confirmToggle = document.getElementById('toggle-confirm-password');
+            const confirmPassword = document.getElementById('confirm-password');
+            const confirmEyeIcon = document.getElementById('confirm-eye-icon');
+
+            confirmToggle.addEventListener('click', function() {
+                if (confirmPassword.type === 'password') {
+                    confirmPassword.type = 'text';
+                    confirmEyeIcon.textContent = '🙈';
+                } else {
+                    confirmPassword.type = 'password';
+                    confirmEyeIcon.textContent = '👁️';
+                }
+            });
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                if (validateStep1()) {
+                    showStep(2);
+                }
+            } else if (currentStep === 2) {
+                if (validateStep2()) {
+                    showStep(3);
+                    updateStep3Content();
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+
+        function showStep(step) {
+            // Hide current step
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${currentStep}-indicator`).classList.remove('active');
+            
+            // Show new step
+            currentStep = step;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            document.getElementById(`step-${currentStep}-indicator`).classList.add('active');
+            
+            // Update step indicators
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`step-${i}-indicator`).classList.add('completed');
+            }
+            
+            for (let i = step + 1; i <= 3; i++) {
+                document.getElementById(`step-${i}-indicator`).classList.remove('completed', 'active');
+            }
+        }
+
+        function validateStep1() {
+            const fields = [
+                { id: 'first-name', validator: validateName },
+                { id: 'last-name', validator: validateName },
+                { id: 'signup-email', validator: validateSignupEmail },
+                { id: 'signup-password', validator: validateSignupPassword },
+                { id: 'confirm-password', validator: validateConfirmPassword }
+            ];
+
+            let isValid = true;
+            fields.forEach(field => {
+                if (!field.validator()) {
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        function validateStep2() {
+            if (!selectedRole) {
+                showFieldError(null, document.getElementById('role-error'), 'Please select your role');
+                return false;
+            }
+            return true;
+        }
+
+        function validateStep3() {
+            if (selectedRole === 'freelancer' && selectedSkills.length === 0) {
+                showNotification('Please select at least one skill', 'error');
+                return false;
+            }
+
+            if (selectedRole === 'client') {
+                const companyName = document.getElementById('company-name').value.trim();
+                if (!companyName) {
+                    showFieldError(document.getElementById('company-name'), document.getElementById('company-name-error'), 'Company name is required');
+                    return false;
+                }
+            }
+
+            if (!termsAccepted) {
+                showFieldError(null, document.getElementById('terms-error'), 'Please accept the terms and conditions');
+                return false;
+            }
+
+            return true;
+        }
+
+        function validateField(fieldId) {
+            switch (fieldId) {
+                case 'first-name':
+                case 'last-name':
+                    return validateName(fieldId);
+                case 'signup-email':
+                    return validateSignupEmail();
+                case 'signup-password':
+                    return validateSignupPassword();
+                case 'confirm-password':
+                    return validateConfirmPassword();
+                case 'company-name':
+                    return validateCompanyName();
+                default:
+                    return true;
+            }
+        }
+
+        function validateName(fieldId) {
+            const input = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const value = input.value.trim();
+
+            clearFieldError(input, errorElement);
+
+            if (!value) {
+                showFieldError(input, errorElement, `${fieldId.includes('first') ? 'First' : 'Last'} name is required`);
+                return false;
+            }
+
+            if (value.length < 2) {
+                showFieldError(input, errorElement, 'Name must be at least 2 characters long');
+                return false;
+            }
+
+            input.classList.add('success');
+            return true;
+        }
+
+        function validateSignupEmail() {
+            const input = document.getElementById('signup-email');
+            const errorElement = document.getElementById('signup-email-error');
+            const email = input.value.trim();
+
+            clearFieldError(input, errorElement);
+
+            if (!email) {
+                showFieldError(input, errorElement, 'Email is required');
+                return false;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showFieldError(input, errorElement, 'Please enter a valid email address');
+                return false;
+            }
+
+            if (checkEmailExists(email)) {
+                showFieldError(input, errorElement, 'An account with this email already exists');
+                return false;
+            }
+
+            input.classList.add('success');
+            return true;
+        }
+
+        function validateSignupPassword() {
+            const input = document.getElementById('signup-password');
+            const errorElement = document.getElementById('signup-password-error');
+            const password = input.value;
+
+            clearFieldError(input, errorElement);
+
+            if (!password) {
+                showFieldError(input, errorElement, 'Password is required');
+                updatePasswordStrength('');
+                return false;
+            }
+
+            if (password.length < 8) {
+                showFieldError(input, errorElement, 'Password must be at least 8 characters long');
+                updatePasswordStrength(password);
+                return false;
+            }
+
+            updatePasswordStrength(password);
+            input.classList.add('success');
+            return true;
+        }
+
+        function validateConfirmPassword() {
+            const password = document.getElementById('signup-password').value;
+            const input = document.getElementById('confirm-password');
+            const errorElement = document.getElementById('confirm-password-error');
+            const confirmPassword = input.value;
+
+            clearFieldError(input, errorElement);
+
+            if (!confirmPassword) {
+                showFieldError(input, errorElement, 'Please confirm your password');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                showFieldError(input, errorElement, 'Passwords do not match');
+                return false;
+            }
+
+            input.classList.add('success');
+            return true;
+        }
+
+        function validateCompanyName() {
+            const input = document.getElementById('company-name');
+            const errorElement = document.getElementById('company-name-error');
+            const value = input.value.trim();
+
+            clearFieldError(input, errorElement);
+
+            if (selectedRole === 'client' && !value) {
+                showFieldError(input, errorElement, 'Company name is required');
+                return false;
+            }
+
+            input.classList.add('success');
+            return true;
+        }
+
+        function updatePasswordStrength(password) {
+            const strengthBar = document.getElementById('password-strength');
+            const strengthText = document.getElementById('password-strength-text');
+            
+            if (!password) {
+                strengthBar.classList.add('hidden');
+                strengthText.textContent = '';
+                return;
+            }
+
+            strengthBar.classList.remove('hidden');
+            
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            strengthBar.className = 'password-strength ';
+            
+            if (strength < 2) {
+                strengthBar.classList.add('weak');
+                strengthText.textContent = 'Weak password';
+                strengthText.className = 'text-xs text-red-500 mt-1';
+            } else if (strength < 3) {
+                strengthBar.classList.add('medium');
+                strengthText.textContent = 'Medium password';
+                strengthText.className = 'text-xs text-yellow-500 mt-1';
+            } else {
+                strengthBar.classList.add('strong');
+                strengthText.textContent = 'Strong password';
+                strengthText.className = 'text-xs text-green-500 mt-1';
+            }
+        }
+
+        function selectRole(role) {
+            selectedRole = role;
+            
+            // Update UI
+            document.querySelectorAll('.role-selector').forEach(selector => {
+                selector.classList.remove('selected');
+            });
+            document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+            
+            // Enable next button
+            document.getElementById('role-next-btn').disabled = false;
+            
+            // Clear error
+            document.getElementById('role-error').classList.add('hidden');
+        }
+
+        function updateStep3Content() {
+            const freelancerFields = document.getElementById('freelancer-fields');
+            const clientFields = document.getElementById('client-fields');
+            
+            if (selectedRole === 'freelancer') {
+                freelancerFields.classList.remove('hidden');
+                clientFields.classList.add('hidden');
+            } else {
+                freelancerFields.classList.add('hidden');
+                clientFields.classList.remove('hidden');
+            }
+        }
+
+        function toggleSkill(checkbox) {
+            const skill = checkbox.value;
+            
+            if (checkbox.checked) {
+                selectedSkills.push(skill);
+                checkbox.parentElement.classList.add('selected');
+            } else {
+                selectedSkills = selectedSkills.filter(s => s !== skill);
+                checkbox.parentElement.classList.remove('selected');
+            }
+        }
+
+        function toggleTerms() {
+            termsAccepted = document.getElementById('terms').checked;
+            updateCreateAccountButton();
+            
+            const termsError = document.getElementById('terms-error');
+            if (termsAccepted) {
+                termsError.classList.add('hidden');
+            }
+        }
+
+        function updateCreateAccountButton() {
+            const btn = document.getElementById('create-account-btn');
+            const hasSkills = selectedRole === 'client' || selectedSkills.length > 0;
+            btn.disabled = !(termsAccepted && hasSkills);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+
+            if (isLoading) return;
+
+            // Validate current step
+            if (!validateStep3()) {
+                return;
+            }
+
+            // Collect all form data
+            const formData = {
+                firstName: document.getElementById('first-name').value.trim(),
+                lastName: document.getElementById('last-name').value.trim(),
+                email: document.getElementById('signup-email').value.trim(),
+                password: document.getElementById('signup-password').value,
+                role: selectedRole,
+                skills: selectedSkills,
+                companyName: selectedRole === 'client' ? document.getElementById('company-name').value.trim() : '',
+                createdAt: new Date().toISOString()
+            };
+
+            // Show loading state
+            showLoading(true);
+
+            // Simulate API call
+            setTimeout(() => {
+                const result = createUserAccount(formData);
+                
+                if (result.success) {
+                    // Auto login the user
+                    setCurrentUser(result.user, false);
+                    
+                    showNotification('Account created successfully! Welcome to SkillSpace!', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                } else {
+                    showNotification(result.message, 'error');
+                    showLoading(false);
+                }
+            }, 2000);
+        }
+
+        function createUserAccount(userData) {
+            try {
+                const users = getUsersFromStorage();
+                
+                // Check if email already exists
+                if (users.some(u => u.email === userData.email)) {
+                    return { success: false, message: 'An account with this email already exists' };
+                }
+
+                // Create new user
+                const newUser = {
+                    id: generateId(),
+                    name: `${userData.firstName} ${userData.lastName}`,
+                    email: userData.email,
+                    password: userData.password, // In real app, this would be hashed
+                    role: userData.role,
+                    skills: userData.skills,
+                    companyName: userData.companyName,
+                    createdAt: userData.createdAt,
+                    isVerified: false,
+                    rating: 0,
+                    totalEarnings: 0
+                };
+
+                // Add to storage
+                users.push(newUser);
+                localStorage.setItem('skillspace_users', JSON.stringify(users));
+
+                return { success: true, user: newUser };
+            } catch (error) {
+                return { success: false, message: 'Failed to create account. Please try again.' };
+            }
+        }
+
+        function showLoading(show) {
+            isLoading = show;
+            const overlay = document.getElementById('loading-overlay');
+            const submitButton = document.getElementById('create-account-btn');
+
+            if (show) {
+                overlay.classList.remove('hidden');
+                submitButton.disabled = true;
+                submitButton.textContent = 'Creating Account...';
+            } else {
+                overlay.classList.add('hidden');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Create Account';
+            }
+        }
+
+        function showFieldError(input, errorElement, message) {
+            if (input) input.classList.add('error');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        function clearFieldError(input, errorElement) {
+            if (input) input.classList.remove('error', 'success');
+            if (errorElement) errorElement.classList.add('hidden');
+        }
+
+        function clearError(e) {
+            const input = e.target;
+            const errorElement = input.parentElement.querySelector('.error-message');
+            if (errorElement) {
+                errorElement.classList.add('hidden');
+            }
+            input.classList.remove('error');
+        }
+
+        // Storage functions
+        function getUsersFromStorage() {
+            const stored = localStorage.getItem('skillspace_users');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function setCurrentUser(user, rememberMe = false) {
+            const storage = rememberMe ? localStorage : sessionStorage;
+            storage.setItem('skillspace_current_user', JSON.stringify(user));
+        }
+
+        function getCurrentUser() {
+            const fromStorage = localStorage.getItem('skillspace_current_user');
+            const fromSession = sessionStorage.getItem('skillspace_current_user');
+            return fromStorage ? JSON.parse(fromStorage) : (fromSession ? JSON.parse(fromSession) : null);
+        }
+
+        function checkEmailExists(email) {
+            const users = getUsersFromStorage();
+            return users.some(user => user.email === email);
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-semibold transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Coming soon functionality
+        function showComingSoon() {
+            showNotification('This feature is coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>

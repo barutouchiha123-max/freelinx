@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSpace - Connect Freelancers with Opportunities</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-purple: #6B46C1;
+            --secondary-purple: #8B5CF6;
+            --accent-yellow: #FCD34D;
+            --light-yellow: #FEF3C7;
+            --dark-purple: #4C1D95;
+            --neutral-gray: #F3F4F6;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--neutral-gray);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(107, 70, 193, 0.9) 0%, rgba(139, 92, 246, 0.8) 100%);
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .skill-icon {
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.3));
+        }
+        
+        .skill-icon:hover {
+            transform: translateY(-5px) scale(1.1);
+            filter: drop-shadow(0 10px 20px rgba(139, 92, 246, 0.5));
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(107, 70, 193, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--accent-yellow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, rgba(252, 211, 77, 0.8) 100%);
+            color: var(--dark-purple);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(252, 211, 77, 0.4);
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal-element.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .purple-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 w-full z-50 py-4">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-500 rounded-lg flex items-center justify-center purple-glow">
+                    <span class="text-white font-bold text-lg">S</span>
+                </div>
+                <span class="font-display font-bold text-xl text-gray-800">SkillSpace</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="text-gray-700 hover:text-purple-600 transition-colors">Features</a>
+                <a href="#how-it-works" class="text-gray-700 hover:text-purple-600 transition-colors">How It Works</a>
+                <a href="#success-stories" class="text-gray-700 hover:text-purple-600 transition-colors">Success Stories</a>
+                <a href="login.html" class="text-gray-700 hover:text-purple-600 transition-colors">Login</a>
+                <a href="signup.html" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">Get Started</a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden p-2" id="mobile-menu-btn">
+                <div class="w-6 h-6 flex flex-col justify-center space-y-1">
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                </div>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-white border-t mt-4 py-4" id="mobile-menu">
+            <div class="flex flex-col space-y-4 px-6">
+                <a href="#features" class="text-gray-700 hover:text-purple-600 transition-colors">Features</a>
+                <a href="#how-it-works" class="text-gray-700 hover:text-purple-600 transition-colors">How It Works</a>
+                <a href="#success-stories" class="text-gray-700 hover:text-purple-600 transition-colors">Success Stories</a>
+                <a href="login.html" class="text-gray-700 hover:text-purple-600 transition-colors">Login</a>
+                <a href="signup.html" class="btn-primary text-white px-6 py-2 rounded-lg font-medium text-center">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center hero-bg overflow-hidden">
+        <canvas id="particles-canvas"></canvas>
+        
+        <div class="container mx-auto px-6 hero-content">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-white">
+                    <h1 class="font-display text-5xl lg:text-7xl font-bold mb-6 leading-tight">
+                        Connect <span class="text-yellow-300">Freelancers</span> with <br>
+                        <span class="gradient-text">Amazing Opportunities</span>
+                    </h1>
+                    <p class="text-xl lg:text-2xl mb-8 text-gray-100 leading-relaxed">
+                        Join thousands of talented professionals building their careers through SkillSpace. 
+                        Showcase your skills, connect with clients, and grow your freelance business.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="signup.html" class="btn-secondary px-8 py-4 rounded-lg font-semibold text-lg hover:scale-105 transition-all text-center">
+                            Start Your Journey
+                        </a>
+                        <a href="#features" class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-purple-700 transition-all transform hover:scale-105 text-center">
+                            Explore Features
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <div class="floating-element">
+                        <img src="resources/skillspace-hero.png" alt="Freelancers working collaboratively" class="w-full h-auto rounded-2xl shadow-2xl">
+                    </div>
+                    
+                    <!-- Floating Skill Icons -->
+                    <div class="absolute -top-4 -right-4 skill-icon">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center purple-glow">
+                            <span class="text-2xl">💻</span>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-4 -left-4 skill-icon" style="animation-delay: -2s;">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center purple-glow">
+                            <span class="text-2xl">🎨</span>
+                        </div>
+                    </div>
+                    <div class="absolute top-1/2 -right-8 skill-icon" style="animation-delay: -4s;">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center purple-glow">
+                            <span class="text-xl">⚡</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Section -->
+            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-700 mb-2">50K+</div>
+                    <div class="text-gray-600 text-sm">Active Freelancers</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-700 mb-2">25K+</div>
+                    <div class="text-gray-600 text-sm">Projects Completed</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-700 mb-2">$2.5M+</div>
+                    <div class="text-gray-600 text-sm">Total Earnings</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-700 mb-2">98%</div>
+                    <div class="text-gray-600 text-sm">Success Rate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold text-gray-800 mb-6">
+                    Everything You Need to <span class="gradient-text">Succeed</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    From portfolio creation to payment processing, we've got you covered with tools designed specifically for modern freelancers.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-xl flex items-center justify-center mb-6 purple-glow">
+                        <span class="text-2xl text-white">📁</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Smart Portfolio Builder</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Create stunning portfolios with our AI-powered builder. Showcase your projects, skills, and achievements in a professional format that gets noticed by top clients.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        Build Portfolio →
+                    </button>
+                </div>
+                
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-xl flex items-center justify-center mb-6">
+                        <span class="text-2xl text-purple-800">🤖</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">AI-Powered Matching</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Our intelligent system matches you with relevant opportunities based on your skills, experience, and preferences. Never miss the perfect project again.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        Find Jobs →
+                    </button>
+                </div>
+                
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-xl flex items-center justify-center mb-6 purple-glow">
+                        <span class="text-2xl text-white">💬</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Secure Communication</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Chat with clients, share files, and manage projects all in one place. Built-in time tracking and milestone management keep everything organized.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        Learn More →
+                    </button>
+                </div>
+                
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-xl flex items-center justify-center mb-6">
+                        <span class="text-2xl text-purple-800">💰</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Secure Payments</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Protected payment processing with milestone-based releases. Get paid on time, every time, with our escrow system and automated invoicing.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        View Security →
+                    </button>
+                </div>
+                
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-xl flex items-center justify-center mb-6 purple-glow">
+                        <span class="text-2xl text-white">📊</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Smart Analytics</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Monitor your growth with detailed analytics. Track earnings, project completion rates, and skill development over time with beautiful visualizations.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        View Dashboard →
+                    </button>
+                </div>
+                
+                <div class="feature-card rounded-2xl p-8 shadow-lg reveal-element">
+                    <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-xl flex items-center justify-center mb-6">
+                        <span class="text-2xl text-purple-800">🎯</span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Skill Assessment</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Take interactive skill tests and earn certifications to showcase your expertise. Improve your profile visibility and attract better opportunities.
+                    </p>
+                    <button onclick="showComingSoon()" class="inline-block text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                        Start Assessment →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold text-gray-800 mb-6">
+                    Get Started in <span class="gradient-text">3 Simple Steps</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Join thousands of freelancers who are already building their careers and earning income through SkillSpace.
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="text-center reveal-element">
+                        <div class="w-20 h-20 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 purple-glow">
+                            <span class="text-3xl text-white font-bold">1</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Create Your Profile</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Sign up and build your professional profile. Add your skills, experience, and portfolio pieces to showcase your expertise to potential clients.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center reveal-element">
+                        <div class="w-20 h-20 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <span class="text-3xl text-purple-800 font-bold">2</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Find Opportunities</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Browse through relevant job postings or let our AI match you with perfect opportunities based on your skills and preferences.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center reveal-element">
+                        <div class="w-20 h-20 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 purple-glow">
+                            <span class="text-3xl text-white font-bold">3</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Start Earning</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Complete projects, get paid securely, and build your reputation. Grow your network and advance your career with every success.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Stories Section -->
+    <section id="success-stories" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold text-gray-800 mb-6">
+                    Success <span class="gradient-text">Stories</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Real stories from talented freelancers who transformed their careers through SkillSpace.
+                </p>
+            </div>
+            
+            <div class="splide" id="success-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl p-8 shadow-lg max-w-2xl mx-auto">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/schoolforfreelancers.com/8cc30707746911c3365ff64c5a0ac3e582cf9d3d.jpg" alt="Sarah Chen" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-xl text-gray-800">Sarah Chen</h4>
+                                        <p class="text-gray-600">Full-Stack Developer</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    "SkillSpace helped me transition from a corporate job to full-time freelancing. Within 8 months, I was earning 3x my previous salary and working with clients I love. The AI matching system is incredibly accurate!"
+                                </p>
+                                <div class="flex items-center text-purple-600 font-semibold">
+                                    <span>Earned: $45,000 in 8 months</span>
+                                    <span class="mx-2">•</span>
+                                    <span>Completed: 28 projects</span>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl p-8 shadow-lg max-w-2xl mx-auto">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/www.makerstations.io/70c667387eb2a84c12c9c5647af720ebe939a8b2.jpg" alt="Marcus Rodriguez" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-xl text-gray-800">Marcus Rodriguez</h4>
+                                        <p class="text-gray-600">UI/UX Designer</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    "As a recent design graduate, I struggled to find clients. SkillSpace's portfolio builder and skill assessments helped me showcase my talents. Now I have a 6-month waiting list for my services!"
+                                </p>
+                                <div class="flex items-center text-purple-600 font-semibold">
+                                    <span>Earned: $32,000 in 6 months</span>
+                                    <span class="mx-2">•</span>
+                                    <span>Completed: 45 designs</span>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl p-8 shadow-lg max-w-2xl mx-auto">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/0f9129de7eca1b829bd6a0b78331f3c1fd4848d4.jpg" alt="Priya Patel" class="w-16 h-16 rounded-full object-cover mr-4">
+                                    <div>
+                                        <h4 class="font-bold text-xl text-gray-800">Priya Patel</h4>
+                                        <p class="text-gray-600">Content Strategist</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    "I started content writing part-time while finishing my degree. The flexible schedule and consistent workflow through SkillSpace allowed me to go full-time within a year. Best decision ever!"
+                                </p>
+                                <div class="flex items-center text-purple-600 font-semibold">
+                                    <span>Earned: $28,500 in 10 months</span>
+                                    <span class="mx-2">•</span>
+                                    <span>Completed: 120 articles</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-gradient-to-br from-purple-600 to-purple-800">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mb-6">
+                    Ready to Transform Your <span class="text-yellow-300">Freelance Career?</span>
+                </h2>
+                <p class="text-xl text-gray-100 mb-8 leading-relaxed">
+                    Join thousands of talented professionals who are already building their careers and earning income through SkillSpace.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="signup.html" class="btn-secondary px-8 py-4 rounded-lg font-semibold text-lg hover:scale-105 transition-all">
+                        Create Free Account
+                    </a>
+                    <button onclick="showComingSoon()" class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-purple-700 transition-all transform hover:scale-105">
+                        Watch Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-500 rounded-lg flex items-center justify-center purple-glow">
+                            <span class="text-white font-bold text-lg">S</span>
+                        </div>
+                        <span class="font-display font-bold text-xl">SkillSpace</span>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed">
+                        Empowering freelancers to build successful careers through innovative technology, community support, and smart matching algorithms.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">For Freelancers</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="signup.html" class="hover:text-white transition-colors">Create Profile</a></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Browse Jobs</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Skill Tests</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Resources</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">For Clients</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Post a Job</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Find Talent</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Enterprise</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Success Stories</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Help Center</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Contact Us</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Community</button></li>
+                        <li><button onclick="showComingSoon()" class="hover:text-white transition-colors">Blog</button></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 SkillSpace. All rights reserved. Built with ❤️ for freelancers worldwide.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

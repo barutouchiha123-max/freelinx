@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkillSpace</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-purple: #6B46C1;
+            --secondary-purple: #8B5CF6;
+            --accent-yellow: #FCD34D;
+            --light-yellow: #FEF3C7;
+            --dark-purple: #4C1D95;
+            --neutral-gray: #F3F4F6;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--neutral-gray);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        
+        .dashboard-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(107, 70, 193, 0.1);
+        }
+        
+        .skill-badge {
+            background: linear-gradient(135deg, var(--secondary-purple) 0%, rgba(139, 92, 246, 0.8) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .skill-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, rgba(252, 211, 77, 0.8) 100%);
+            color: var(--dark-purple);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(252, 211, 77, 0.4);
+        }
+        
+        .purple-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .welcome-animation {
+            animation: slideInUp 0.8s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .progress-ring {
+            transition: stroke-dasharray 0.3s ease;
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .notification-dot {
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 w-full z-50 py-4">
+        <div class="container mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-500 rounded-lg flex items-center justify-center purple-glow">
+                    <span class="text-white font-bold text-lg">S</span>
+                </div>
+                <span class="font-display font-bold text-xl text-gray-800">SkillSpace</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-purple-600 transition-colors">Home</a>
+                <button onclick="showComingSoon()" class="text-gray-700 hover:text-purple-600 transition-colors">Find Jobs</button>
+                <button onclick="showComingSoon()" class="text-gray-700 hover:text-purple-600 transition-colors">Messages</button>
+                <div class="relative">
+                    <div class="w-8 h-8 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full flex items-center justify-center cursor-pointer" onclick="toggleUserMenu()">
+                        <span class="text-white font-bold text-sm" id="user-initials">JD</span>
+                    </div>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
+                        <div class="px-4 py-2 border-b">
+                            <div class="font-semibold text-gray-800" id="user-name">John Doe</div>
+                            <div class="text-sm text-gray-600" id="user-role">Freelancer</div>
+                        </div>
+                        <button onclick="showComingSoon()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors">Profile Settings</button>
+                        <button onclick="showComingSoon()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors">Account Settings</button>
+                        <button onclick="logout()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors text-red-600">Logout</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden p-2" id="mobile-menu-btn">
+                <div class="w-6 h-6 flex flex-col justify-center space-y-1">
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                    <div class="w-full h-0.5 bg-gray-700 transition-all"></div>
+                </div>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-white border-t mt-4 py-4" id="mobile-menu">
+            <div class="flex flex-col space-y-4 px-6">
+                <a href="index.html" class="text-gray-700 hover:text-purple-600 transition-colors">Home</a>
+                <button onclick="showComingSoon()" class="text-gray-700 hover:text-purple-600 transition-colors">Find Jobs</button>
+                <button onclick="showComingSoon()" class="text-gray-700 hover:text-purple-600 transition-colors">Messages</button>
+                <button onclick="logout()" class="text-red-600 hover:text-red-700 transition-colors">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20 min-h-screen flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-80 fixed left-0 top-20 bottom-0 overflow-y-auto">
+            <div class="p-6">
+                <!-- Welcome Section -->
+                <div class="text-center mb-8 welcome-animation">
+                    <div class="w-20 h-20 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4 purple-glow">
+                        <span class="text-white font-bold text-2xl" id="sidebar-initials">JD</span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-gray-800" id="sidebar-name">John Doe</h3>
+                    <p class="text-gray-600 text-sm" id="sidebar-role">Freelancer</p>
+                    <div class="flex items-center justify-center mt-2">
+                        <div class="flex text-yellow-400">
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                            <span>⭐</span>
+                        </div>
+                        <span class="ml-2 text-sm text-gray-600">4.9 (23 reviews)</span>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Your Stats</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Projects Completed</span>
+                            <span class="font-semibold text-purple-600" id="projects-completed">12</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Total Earnings</span>
+                            <span class="font-semibold text-purple-600" id="total-earnings">$8,450</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Response Time</span>
+                            <span class="font-semibold text-purple-600">2 hours</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Member Since</span>
+                            <span class="font-semibold text-purple-600">Jan 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Your Skills</h4>
+                    <div class="flex flex-wrap gap-2" id="user-skills">
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">JavaScript</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">React</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Node.js</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">UI/UX Design</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Figma</span>
+                        <span class="skill-badge text-white px-3 py-1 rounded-full text-sm">Python</span>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="mb-8">
+                    <h4 class="font-semibold text-gray-800 mb-4">Achievements</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="achievement-badge w-8 h-8 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">🏆</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Top Rated</div>
+                                <div class="text-xs text-gray-600">Maintained 5-star rating</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">⚡</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Quick Responder</div>
+                                <div class="text-xs text-gray-600">Responds within 2 hours</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xs">💎</span>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm">Quality Work</div>
+                                <div class="text-xs text-gray-600">100% job success rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-4">Quick Actions</h4>
+                    <div class="space-y-2">
+                        <button onclick="showComingSoon()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-purple-600">📊</span> View Analytics
+                        </button>
+                        <button onclick="showComingSoon()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-purple-600">➕</span> Add Portfolio Item
+                        </button>
+                        <button onclick="showComingSoon()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-purple-600">⚙️</span> Account Settings
+                        </button>
+                        <button onclick="logout()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="text-red-600">🚪</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content flex-1 ml-80">
+            <div class="p-8">
+                <!-- Welcome Header -->
+                <div class="mb-8 welcome-animation">
+                    <h1 class="font-display text-4xl font-bold text-gray-800 mb-2" id="welcome-message">Welcome back, John!</h1>
+                    <p class="text-gray-600" id="welcome-subtitle">Here's what's happening with your freelance career today.</p>
+                </div>
+
+                <!-- Dashboard Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stats-card rounded-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Active Projects</p>
+                                <p class="text-3xl font-bold text-purple-700" id="active-projects">3</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-600 to-purple-500 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">📋</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-green-600">
+                                <span>↗️</span>
+                                <span class="ml-1">+2 from last week</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card rounded-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Monthly Earnings</p>
+                                <p class="text-3xl font-bold text-purple-700" id="monthly-earnings">$3,250</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-lg flex items-center justify-center">
+                                <span class="text-purple-800 text-xl">💰</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-green-600">
+                                <span>↗️</span>
+                                <span class="ml-1">+15% from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card rounded-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">New Messages</p>
+                                <p class="text-3xl font-bold text-purple-700" id="new-messages">7</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">💬</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-blue-600">
+                                <span class="notification-dot w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                                <span>3 unread</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card rounded-xl p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Profile Views</p>
+                                <p class="text-3xl font-bold text-purple-700" id="profile-views">156</p>
+                            </div>
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white text-xl">👁️</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex items-center text-sm text-green-600">
+                                <span>↗️</span>
+                                <span class="ml-1">+23% this week</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Dashboard Grid -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Left Column - Main Content -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Recent Activity -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-display text-2xl font-bold text-gray-800">Recent Activity</h3>
+                                <button onclick="showComingSoon()" class="text-purple-600 hover:text-purple-700 transition-colors text-sm">View All</button>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-4 p-4 bg-purple-50 rounded-lg">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">💼</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-gray-800">New job match found!</p>
+                                        <p class="text-sm text-gray-600">React Developer position at TechCorp</p>
+                                        <p class="text-xs text-gray-500">2 hours ago</p>
+                                    </div>
+                                    <button onclick="showComingSoon()" class="text-purple-600 hover:text-purple-700 transition-colors text-sm">Apply</button>
+                                </div>
+                                
+                                <div class="flex items-center space-x-4 p-4 bg-yellow-50 rounded-lg">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-yellow-500 to-yellow-400 rounded-full flex items-center justify-center">
+                                        <span class="text-purple-800 text-sm">💰</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-gray-800">Payment received</p>
+                                        <p class="text-sm text-gray-600">$1,250 for E-commerce Website project</p>
+                                        <p class="text-xs text-gray-500">1 day ago</p>
+                                    </div>
+                                    <span class="text-green-600 text-sm font-semibold">+ $1,250</span>
+                                </div>
+                                
+                                <div class="flex items-center space-x-4 p-4 bg-blue-50 rounded-lg">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">💬</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-gray-800">New message from client</p>
+                                        <p class="text-sm text-gray-600">Sarah Chen: "The design looks amazing!"</p>
+                                        <p class="text-xs text-gray-500">2 days ago</p>
+                                    </div>
+                                    <button onclick="showComingSoon()" class="text-purple-600 hover:text-purple-700 transition-colors text-sm">Reply</button>
+                                </div>
+                                
+                                <div class="flex items-center space-x-4 p-4 bg-green-50 rounded-lg">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">✅</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-gray-800">Project completed</p>
+                                        <p class="text-sm text-gray-600">Mobile App UI Design delivered successfully</p>
+                                        <p class="text-xs text-gray-500">3 days ago</p>
+                                    </div>
+                                    <div class="flex text-yellow-400 text-sm">
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                        <span>⭐</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Earnings Chart -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-display text-2xl font-bold text-gray-800">Earnings Overview</h3>
+                                <div class="flex space-x-2">
+                                    <button class="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-lg">Last 6 Months</button>
+                                    <button onclick="showComingSoon()" class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">1 Year</button>
+                                </div>
+                            </div>
+                            
+                            <div id="earnings-chart" style="height: 300px;"></div>
+                        </div>
+
+                        <!-- Skill Progress -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <h3 class="font-display text-2xl font-bold text-gray-800 mb-6">Skill Development</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-semibold text-gray-700">JavaScript</span>
+                                        <span class="text-sm text-gray-600">Advanced (85%)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-gradient-to-r from-purple-600 to-purple-500 h-2 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-semibold text-gray-700">React</span>
+                                        <span class="text-sm text-gray-600">Advanced (78%)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-gradient-to-r from-purple-600 to-purple-500 h-2 rounded-full" style="width: 78%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-semibold text-gray-700">UI/UX Design</span>
+                                        <span class="text-sm text-gray-600">Intermediate (65%)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-gradient-to-r from-yellow-500 to-yellow-400 h-2 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-semibold text-gray-700">Node.js</span>
+                                        <span class="text-sm text-gray-600">Intermediate (72%)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-gradient-to-r from-purple-600 to-purple-500 h-2 rounded-full" style="width: 72%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 pt-6 border-t">
+                                <button onclick="showComingSoon()" class="btn-secondary text-purple-800 px-6 py-3 rounded-lg font-semibold w-full">
+                                    Take Skill Assessment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Sidebar Content -->
+                    <div class="space-y-8">
+                        <!-- Quick Actions -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <h3 class="font-display text-xl font-bold text-gray-800 mb-6">Quick Actions</h3>
+                            
+                            <div class="space-y-3">
+                                <button onclick="showComingSoon()" class="w-full bg-purple-50 hover:bg-purple-100 text-purple-700 px-4 py-3 rounded-lg font-semibold transition-colors text-left">
+                                    <span class="mr-2">🔍</span>
+                                    Find New Projects
+                                </button>
+                                <button onclick="showComingSoon()" class="w-full bg-yellow-50 hover:bg-yellow-100 text-purple-700 px-4 py-3 rounded-lg font-semibold transition-colors text-left">
+                                    <span class="mr-2">📁</span>
+                                    Update Portfolio
+                                </button>
+                                <button onclick="showComingSoon()" class="w-full bg-blue-50 hover:bg-blue-100 text-purple-700 px-4 py-3 rounded-lg font-semibold transition-colors text-left">
+                                    <span class="mr-2">💬</span>
+                                    Check Messages
+                                </button>
+                                <button onclick="showComingSoon()" class="w-full bg-green-50 hover:bg-green-100 text-purple-700 px-4 py-3 rounded-lg font-semibold transition-colors text-left">
+                                    <span class="mr-2">📊</span>
+                                    View Analytics
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Jobs -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-display text-xl font-bold text-gray-800">Recommended for You</h3>
+                                <button onclick="showComingSoon()" class="text-purple-600 hover:text-purple-700 transition-colors text-sm">View All</button>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="showComingSoon()">
+                                    <h4 class="font-semibold text-gray-800 mb-1">React Developer</h4>
+                                    <p class="text-sm text-gray-600 mb-2">TechCorp Solutions • $2,500</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">React</span>
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">JavaScript</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="showComingSoon()">
+                                    <h4 class="font-semibold text-gray-800 mb-1">UI/UX Designer</h4>
+                                    <p class="text-sm text-gray-600 mb-2">Design Studio • $1,800</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">Figma</span>
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">UI/UX</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="showComingSoon()">
+                                    <h4 class="font-semibold text-gray-800 mb-1">Node.js Developer</h4>
+                                    <p class="text-sm text-gray-600 mb-2">StartupXYZ • $3,200</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">Node.js</span>
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">MongoDB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Tips -->
+                        <div class="dashboard-card rounded-xl p-6 shadow-lg">
+                            <h3 class="font-display text-xl font-bold text-gray-800 mb-6">Performance Tips</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
+                                        <span class="text-green-600 text-xs">✓</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 text-sm">Complete Your Profile</p>
+                                        <p class="text-xs text-gray-600">Profiles with 100% completion get 40% more views</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center mt-1">
+                                        <span class="text-yellow-600 text-xs">!</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 text-sm">Add More Portfolio Items</p>
+                                        <p class="text-xs text-gray-600">Showcase your best work to attract clients</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mt-1">
+                                        <span class="text-purple-600 text-xs">💡</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 text-sm">Take Skill Assessments</p>
+                                        <p class="text-xs text-gray-600">Verified skills increase your credibility</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard state
+        let currentUser = null;
+        let earningsChart = null;
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            setupEarningsChart();
+            setupMobileMenu();
+        });
+
+        function initializeDashboard() {
+            // Check if user is logged in
+            currentUser = getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Update user interface with current user data
+            updateUserInterface();
+            
+            // Load user-specific data
+            loadUserData();
+            
+            // Setup event listeners
+            setupEventListeners();
+        }
+
+        function updateUserInterface() {
+            // Update user name and initials
+            const userInitials = currentUser.name.split(' ').map(n => n[0]).join('');
+            const userRole = currentUser.role === 'freelancer' ? 'Freelancer' : 'Client';
+            
+            // Update all user name displays
+            document.getElementById('user-initials').textContent = userInitials;
+            document.getElementById('sidebar-initials').textContent = userInitials;
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-name').textContent = currentUser.name;
+            document.getElementById('user-role').textContent = userRole;
+            document.getElementById('sidebar-role').textContent = userRole;
+            
+            // Update welcome message
+            const firstName = currentUser.name.split(' ')[0];
+            document.getElementById('welcome-message').textContent = `Welcome back, ${firstName}!`;
+            
+            // Update subtitle based on role
+            const subtitle = currentUser.role === 'freelancer' 
+                ? "Here's what's happening with your freelance career today."
+                : "Here's what's happening with your projects today.";
+            document.getElementById('welcome-subtitle').textContent = subtitle;
+            
+            // Update skills display
+            if (currentUser.skills && currentUser.skills.length > 0) {
+                updateSkillsDisplay(currentUser.skills);
+            }
+            
+            // Update stats based on user data
+            updateUserStats();
+        }
+
+        function updateSkillsDisplay(skills) {
+            const skillsContainer = document.getElementById('user-skills');
+            skillsContainer.innerHTML = '';
+            
+            skills.slice(0, 6).forEach(skill => {
+                const skillBadge = document.createElement('span');
+                skillBadge.className = 'skill-badge text-white px-3 py-1 rounded-full text-sm';
+                skillBadge.textContent = skill;
+                skillsContainer.appendChild(skillBadge);
+            });
+        }
+
+        function updateUserStats() {
+            // Update stats with user-specific data
+            if (currentUser.totalEarnings) {
+                document.getElementById('total-earnings').textContent = `$${currentUser.totalEarnings.toLocaleString()}`;
+                document.getElementById('monthly-earnings').textContent = `$${(currentUser.totalEarnings / 12).toFixed(0)}`;
+            }
+            
+            if (currentUser.projectsCompleted) {
+                document.getElementById('projects-completed').textContent = currentUser.projectsCompleted;
+                document.getElementById('active-projects').textContent = Math.max(1, Math.floor(currentUser.projectsCompleted / 4));
+            }
+        }
+
+        function loadUserData() {
+            // Simulate loading user-specific data
+            setTimeout(() => {
+                // Add some dynamic content based on user role
+                if (currentUser.role === 'client') {
+                    adaptForClientRole();
+                }
+            }, 500);
+        }
+
+        function adaptForClientRole() {
+            // Update UI for client role
+            const quickActions = document.querySelector('.space-y-3');
+            if (quickActions) {
+                // Replace freelancer-specific actions with client actions
+                const actions = quickActions.querySelectorAll('button');
+                actions.forEach(action => {
+                    const text = action.textContent;
+                    if (text.includes('Find New Projects')) {
+                        action.innerHTML = '<span class="mr-2">➕</span>Post New Job';
+                    } else if (text.includes('Update Portfolio')) {
+                        action.innerHTML = '<span class="mr-2">👥</span>Find Freelancers';
+                    }
+                });
+            }
+            
+            // Update recommended jobs to recommended freelancers
+            const recommendedTitle = document.querySelector('.font-display.text-xl.font-bold.text-gray-800');
+            if (recommendedTitle && recommendedTitle.textContent.includes('Recommended for You')) {
+                recommendedTitle.textContent = 'Recommended Freelancers';
+            }
+        }
+
+        function setupEarningsChart() {
+            const chartContainer = document.getElementById('earnings-chart');
+            if (!chartContainer) return;
+
+            earningsChart = echarts.init(chartContainer);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#8B5CF6',
+                    textStyle: {
+                        color: '#374151'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    axisLine: {
+                        lineStyle: {
+                            color: '#D1D5DB'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6B7280'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: '#D1D5DB'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6B7280',
+                        formatter: '${value}'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#F3F4F6'
+                        }
+                    }
+                },
+                series: [{
+                    name: 'Earnings',
+                    type: 'line',
+                    smooth: true,
+                    data: [1200, 1900, 2100, 2800, 3200, 3250],
+                    lineStyle: {
+                        color: '#8B5CF6',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#8B5CF6',
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0,
+                            y: 0,
+                            x2: 0,
+                            y2: 1,
+                            colorStops: [{
+                                offset: 0, color: 'rgba(139, 92, 246, 0.3)'
+                            }, {
+                                offset: 1, color: 'rgba(139, 92, 246, 0.05)'
+                            }]
+                        }
+                    }
+                }]
+            };
+
+            earningsChart.setOption(option);
+
+            // Make chart responsive
+            window.addEventListener('resize', function() {
+                if (earningsChart) {
+                    earningsChart.resize();
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            // User menu toggle
+            document.addEventListener('click', function(e) {
+                const userMenu = document.getElementById('user-menu');
+                const userAvatar = document.querySelector('.cursor-pointer');
+                
+                if (userAvatar && userAvatar.contains(e.target)) {
+                    userMenu.classList.toggle('hidden');
+                } else if (userMenu && !userMenu.contains(e.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+        }
+
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('user-menu');
+            userMenu.classList.toggle('hidden');
+        }
+
+        function logout() {
+            // Clear user session
+            localStorage.removeItem('skillspace_current_user');
+            sessionStorage.removeItem('skillspace_current_user');
+            
+            // Show logout message
+            showNotification('Logged out successfully!', 'success');
+            
+            // Redirect to login page
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        function setupMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+        }
+
+        // Storage functions
+        function getCurrentUser() {
+            const fromStorage = localStorage.getItem('skillspace_current_user');
+            const fromSession = sessionStorage.getItem('skillspace_current_user');
+            return fromStorage ? JSON.parse(fromStorage) : (fromSession ? JSON.parse(fromSession) : null);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-semibold transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Coming soon functionality
+        function showComingSoon() {
+            showNotification('This feature is coming soon!', 'info');
+        }
+
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Dashboard error:', e.error);
+            showNotification('An error occurred. Please refresh the page.', 'error');
+        });
+    </script>
+</body>
+</html>
